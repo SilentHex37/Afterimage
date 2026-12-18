@@ -759,7 +759,7 @@
           drawDisplay(grayscaleCanvas);
         } else if (mode === "grid") {
           renderGrid();
-        } else if (timerStage === "reveal") {
+        } else if (timerStage === "reveal" || timerStage === "done") {
           drawDisplay(grayscaleCanvas);
           drawFixationDot(displayContext, canvas.width, canvas.height);
         } else {
