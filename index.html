@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101116">
+  <link rel="icon" href="data:,">
   <title>Chromatic — Optical Illusions</title>
   <style>
     :root {
@@ -419,20 +420,20 @@
         <div class="mode-tabs" role="tablist" aria-label="Illusion mode">
           <button class="mode-tab" id="gridTab" type="button" role="tab" aria-selected="true" aria-controls="gridControls">Color Assimilation<br>Grid</button>
           <button class="mode-tab" id="afterimageTab" type="button" role="tab" aria-selected="false" aria-controls="afterimageControls">Color<br>Afterimage</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="negative" aria-selected="false">Negative<br>Ghost</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="chromatic" aria-selected="false">Chromatic<br>Aberration</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="thermal" aria-selected="false">Thermal<br>Vision</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="poster" aria-selected="false">Poster<br>Edges</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="halftone" aria-selected="false">Ink<br>Halftone</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="scanlines" aria-selected="false">CRT<br>Scanlines</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="ebb" aria-selected="false">Ebbinghaus<br>Size</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="cafe" aria-selected="false">Café<br>Wall</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="scintillate" aria-selected="false">Scintillating<br>Grid</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="ponzo" aria-selected="false">Ponzo<br>Depth</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="snakes" aria-selected="false">Rotating<br>Snakes</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="lilac" aria-selected="false">Lilac<br>Chaser</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="motion" aria-selected="false">Motion<br>Waves</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="mirror" aria-selected="false">Split<br>Mirror</button>
           <button class="mode-tab" type="button" role="tab" data-mode="moire" aria-selected="false">Moiré<br>Rings</button>
           <button class="mode-tab" type="button" role="tab" data-mode="spiral" aria-selected="false">Hue<br>Spiral</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="mosaic" aria-selected="false">Color<br>Mosaic</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="emboss" aria-selected="false">Light<br>Emboss</button>
           <button class="mode-tab" type="button" role="tab" data-mode="kaleidoscope" aria-selected="false">Kaleido-<br>scope</button>
           <button class="mode-tab" type="button" role="tab" data-mode="vignette" aria-selected="false">Portal<br>Vignette</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="edge" aria-selected="false">Neon<br>Edges</button>
-          <button class="mode-tab" type="button" role="tab" data-mode="glitch" aria-selected="false">Color<br>Glitch</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="chromatic" aria-selected="false">Chromatic<br>Split</button>
+          <button class="mode-tab" type="button" role="tab" data-mode="glitch" aria-selected="false">Digital<br>Glitch</button>
         </div>
 
         <section class="control-section" aria-label="Shared controls">
@@ -578,6 +579,7 @@
       let timerRevealMs = 0;
       let timerStage = "idle";
       let compareHeld = false;
+      let illusionAnimation = null;
 
       function makeSampleImage() {
         const sample = document.createElement("canvas");
@@ -876,13 +878,171 @@
               dst[i + 3] = src[i + 3];
             }
           }
+        } else if (mode === "ebb") {
+          dst.set(src);
+        } else if (mode === "cafe") {
+          dst.set(src);
+        } else if (mode === "scintillate") {
+          dst.set(src);
+        } else if (mode === "ponzo") {
+          dst.set(src);
+        } else if (mode === "snakes") {
+          dst.set(src);
+        } else if (mode === "lilac") {
+          dst.set(src);
+        } else if (mode === "motion") {
+          dst.set(src);
+        } else if (mode === "mirror") {
+          dst.set(src);
         } else {
           dst.set(src);
         }
 
         effectContext.putImageData(out, 0, 0);
 
-        if (mode === "chromatic") {
+        if (mode === "ebb") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          const cx = width / 2, cy = height / 2;
+          const core = Math.max(12, Math.min(width, height) * (.035 + amount * .018));
+          const ring = core * 1.55;
+          const side = width * .34;
+          const drawCorePair = () => {
+            [cx - side, cx + side].forEach((x) => {
+              effectContext.fillStyle = "#f0f0ec";
+              effectContext.beginPath();
+              effectContext.arc(x, cy, core, 0, Math.PI * 2);
+              effectContext.fill();
+              effectContext.lineWidth = Math.max(2, core * .12);
+              effectContext.strokeStyle = "#12131a";
+              effectContext.stroke();
+            });
+          };
+          for (const x of [cx - side, cx + side]) {
+            for (let r = 0; r < 6; r++) {
+              const angle = r * Math.PI / 3;
+              const sx = x + Math.cos(angle) * ring * 2.0;
+              const sy = cy + Math.sin(angle) * ring * 1.15;
+              effectContext.fillStyle = r % 2 ? "#91a4ff" : "#ff875f";
+              effectContext.beginPath();
+              effectContext.arc(sx, sy, ring * (x < cx ? 1.0 : 1.95), 0, Math.PI * 2);
+              effectContext.fill();
+            }
+          }
+          drawCorePair();
+        } else if (mode === "cafe") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          const tile = Math.max(12, Math.round(24 - amount * 8));
+          effectContext.save();
+          effectContext.globalAlpha = .92;
+          for (let row = 0, y = 0; y < height; y += tile, row++) {
+            for (let col = 0, x = (row % 2 ? tile * .48 : 0); x < width; x += tile * 2, col++) {
+              effectContext.fillStyle = "#101116";
+              effectContext.fillRect(x, y, tile, tile);
+              effectContext.fillStyle = "#ececde";
+              effectContext.fillRect(x + tile, y + tile * .12, tile, tile * .76);
+            }
+          }
+          effectContext.restore();
+        } else if (mode === "scintillate") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          const spacing = Math.max(18, Math.round(52 - amount * 18));
+          effectContext.save();
+          effectContext.strokeStyle = "#111218";
+          effectContext.lineWidth = Math.max(3, amount * 9);
+          for (let x = spacing; x < width; x += spacing) {
+            effectContext.beginPath(); effectContext.moveTo(x, 0); effectContext.lineTo(x, height); effectContext.stroke();
+          }
+          for (let y = spacing; y < height; y += spacing) {
+            effectContext.beginPath(); effectContext.moveTo(0, y); effectContext.lineTo(width, y); effectContext.stroke();
+          }
+          effectContext.fillStyle = "#f7f7ec";
+          for (let y = spacing; y < height; y += spacing) {
+            for (let x = spacing; x < width; x += spacing) {
+              effectContext.beginPath();
+              effectContext.arc(x, y, Math.max(3, spacing * .12), 0, Math.PI * 2);
+              effectContext.fill();
+            }
+          }
+          effectContext.restore();
+        } else if (mode === "ponzo") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          const cx = width / 2;
+          effectContext.save();
+          effectContext.strokeStyle = `rgba(246,240,170,${.65 + amount * .35})`;
+          effectContext.lineWidth = Math.max(2, amount * 7);
+          [1, -1].forEach((side) => {
+            effectContext.beginPath();
+            effectContext.moveTo(cx + side * width * .05, height * .12);
+            effectContext.lineTo(cx + side * width * .42, height * .88);
+            effectContext.stroke();
+          });
+          [0.28, 0.50, 0.72].forEach((y, index) => {
+            const spread = .12 + y * (index + 1) * .13;
+            effectContext.beginPath();
+            effectContext.moveTo(cx - width * spread, height * y);
+            effectContext.lineTo(cx + width * spread, height * y);
+            effectContext.stroke();
+          });
+          effectContext.restore();
+        } else if (mode === "snakes") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          effectContext.save();
+          effectContext.globalAlpha = .72;
+          const spacing = Math.max(24, 42 - amount * 14);
+          for (let cy = spacing; cy < height; cy += spacing) {
+            for (let cx = spacing; cx < width; cx += spacing) {
+              for (let r = spacing * .42; r > 2; r -= spacing * .14) {
+                effectContext.strokeStyle = (Math.round(r / (spacing * .14)) % 2) ? "#ff3e75" : "#58d8ff";
+                effectContext.lineWidth = spacing * .11;
+                effectContext.beginPath();
+                effectContext.arc(cx, cy, r, 0, Math.PI * 1.45);
+                effectContext.stroke();
+              }
+            }
+          }
+          effectContext.restore();
+        } else if (mode === "lilac") {
+          effectContext.drawImage(grayscaleCanvas, 0, 0);
+          const cx = width / 2, cy = height / 2;
+          const radius = Math.min(width, height) * .25;
+          const count = 12;
+          const active = Math.floor(performance.now() / 170) % count;
+          for (let i = 0; i < count; i++) {
+            const angle = i * Math.PI * 2 / count;
+            const x = cx + Math.cos(angle) * radius;
+            const y = cy + Math.sin(angle) * radius;
+            if (i !== active) {
+              effectContext.fillStyle = "#c65cff";
+              effectContext.beginPath();
+              effectContext.arc(x, y, Math.max(5, radius * .045), 0, Math.PI * 2);
+              effectContext.fill();
+            }
+          }
+          effectContext.fillStyle = "#111218";
+          effectContext.beginPath();
+          effectContext.arc(cx, cy, Math.max(5, radius * .04), 0, Math.PI * 2);
+          effectContext.fill();
+        } else if (mode === "motion") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          const band = Math.max(8, Math.round(18 - amount * 8));
+          effectContext.save();
+          effectContext.globalAlpha = .38;
+          for (let y = 0; y < height; y += band) {
+            const shift = Math.sin(y * .08 + performance.now() * .006) * band * amount * 1.8;
+            effectContext.drawImage(sourceCanvas, 0, y, width, Math.min(band, height - y), shift, y, width, Math.min(band, height - y));
+          }
+          effectContext.restore();
+        } else if (mode === "mirror") {
+          effectContext.drawImage(sourceCanvas, 0, 0);
+          const split = width / 2;
+          effectContext.save();
+          effectContext.translate(split, 0);
+          effectContext.scale(-1, 1);
+          effectContext.drawImage(sourceCanvas, 0, 0, split, height, 0, 0, split, height);
+          effectContext.restore();
+          effectContext.fillStyle = "rgba(255,255,255,.18)";
+          effectContext.fillRect(split - 1, 0, 2, height);
+        } else if (mode === "chromatic") {
           effectContext.putImageData(out, 0, 0);
           const offset = Math.round(2 + amount * 18);
           effectContext.globalCompositeOperation = "screen";
@@ -1072,6 +1232,19 @@
         effectControls.hidden = isGrid || mode === "afterimage";
         if (mode !== "afterimage") resetTimer();
         renderCurrentFrame();
+        if (illusionAnimation !== null) {
+          cancelAnimationFrame(illusionAnimation);
+          illusionAnimation = null;
+        }
+        if (mode === "lilac" || mode === "motion" || mode === "snakes") {
+          const animate = () => {
+            if (mode === "lilac" || mode === "motion" || mode === "snakes") {
+              renderCurrentFrame();
+              illusionAnimation = requestAnimationFrame(animate);
+            }
+          };
+          illusionAnimation = requestAnimationFrame(animate);
+        }
       }
 
       function setCompareHeld(held) {
