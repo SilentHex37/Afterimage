@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <title>Chromatic — Optical Illusions</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101116;
+      --panel: #181a22;
+      --panel-soft: #1d2029;
+      --line: #2b2e39;
+      --muted: #9296a5;
+      --text: #f4f4f7;
+      --accent: #c4f06b;
+      --accent-dark: #a9d84e;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(152, 187, 90, .13), transparent 44%),
+        var(--bg);
+    }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+
+    .app-shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 38px 0 52px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 48px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -.035em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 10px;
+      color: #14160f;
+      background: var(--accent);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .local-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .local-badge::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      content: "";
+    }
+
+    .intro { margin-bottom: 27px; }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 720;
+      letter-spacing: -.055em;
+      line-height: 1.08;
+    }
+
+    .intro-copy {
+      max-width: 540px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 316px;
+      align-items: start;
+      gap: 18px;
+    }
+
+    .preview-card, .controls-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(24, 26, 34, .94);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .2);
+    }
+
+    .preview-card { overflow: hidden; }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 55px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .preview-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .preview-label::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      content: "";
+    }
+
+    .image-dimensions {
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-wrap {
+      display: grid;
+      min-height: 320px;
+      padding: 16px;
+      place-items: center;
+      background-color: #121319;
+      background-image: linear-gradient(45deg, #1a1b22 25%, transparent 25%),
+        linear-gradient(-45deg, #1a1b22 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1a1b22 75%),
+        linear-gradient(-45deg, transparent 75%, #1a1b22 75%);
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-size: 16px 16px;
+    }
+
+    #illusionCanvas {
+      display: block;
+      width: 100%;
+      max-height: 67vh;
+      border-radius: 8px;
+      object-fit: contain;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, .3);
+    }
+
+    .preview-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 39px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #22242d;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+      user-select: none;
+    }
+
+    .button:hover { border-color: #4a4e5c; background: #292c36; }
+    .button:active { transform: translateY(1px); }
+    .button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .button-primary { border-color: var(--accent); background: var(--accent); color: #171a11; }
+    .button-primary:hover { border-color: var(--accent-dark); background: var(--accent-dark); }
+    .button svg { width: 14px; height: 14px; }
+
+    .controls-card { padding: 17px; }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #111218;
+    }
+
+    .mode-tab {
+      min-height: 40px;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: background .16s ease, color .16s ease;
+    }
+
+    .mode-tab[aria-selected="true"] { background: #282b35; color: var(--text); }
+
+    .control-section { padding-top: 22px; }
+    .section-title {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .control { margin-bottom: 19px; }
+    .control:last-child { margin-bottom: 0; }
+
+    .control-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .value {
+      color: var(--accent);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 4px;
+      margin: 0;
+      border-radius: 5px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-limits {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: #707482;
+      font-size: 10px;
+    }
+
+    select {
+      width: 100%;
+      min-height: 39px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #22242d;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .separator { height: 1px; margin: 20px 0 0; background: var(--line); }
+
+    .upload-zone {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 65px;
+      margin-top: 22px;
+      padding: 12px;
+      border: 1px dashed #454956;
+      border-radius: 12px;
+      background: rgba(255,255,255,.015);
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    .upload-zone:hover, .upload-zone.dragging {
+      border-color: var(--accent);
+      background: rgba(196, 240, 107, .055);
+    }
+
+    .upload-icon {
+      display: grid;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 10px;
+      background: #292c35;
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    .upload-copy strong { display: block; font-size: 11px; }
+    .upload-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    #imageInput { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .upload-error { min-height: 0; margin: 7px 0 0; color: #ff9a9a; font-size: 11px; line-height: 1.45; }
+    .upload-error:empty { display: none; }
+
+    .afterimage-controls[hidden], .grid-controls[hidden] { display: none; }
+
+    .timer-button { width: 100%; margin-top: 4px; }
+    .timer-status {
+      display: flex;
+      justify-content: space-between;
+      margin: 14px 0 8px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .timer-status strong { color: var(--text); font-weight: 600; }
+    .progress-track { height: 5px; overflow: hidden; border-radius: 5px; background: #2a2c35; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .1s linear; }
+
+    .footnote {
+      margin: 13px 2px 0;
+      color: #858997;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .controls-card { order: -1; }
+      .control-section { padding-top: 18px; }
+      .canvas-wrap { min-height: 240px; }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell { width: min(100% - 24px, 1120px); padding-top: 23px; }
+      .topbar { margin-bottom: 33px; }
+      .intro { margin-bottom: 21px; }
+      .local-badge { font-size: 10px; }
+      .controls-card { padding: 14px; }
+      .canvas-wrap { min-height: 200px; padding: 10px; }
+      .preview-footer { display: grid; grid-template-columns: 1fr; }
+      .preview-footer .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◉</span> chromatic</div>
+      <div class="local-badge">Images stay on your device</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A little trick of the eye</p>
+      <h1>Color, perception, illusion.</h1>
+      <p class="intro-copy">Turn any image into an optical experiment. Tune the effect, take a closer look, and see what your eyes invent.</p>
+    </section>
+
+    <section class="workspace" aria-label="Optical illusion workspace">
+      <div class="preview-card">
+        <div class="preview-header">
+          <div class="preview-label">Live preview</div>
+          <div class="image-dimensions" id="imageDimensions">1000 × 640</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="illusionCanvas" width="1000" height="640" aria-label="Optical illusion preview"></canvas>
+        </div>
+        <div class="preview-footer">
+          <button class="button" id="compareButton" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>
+            Hold to Compare Original B&amp;W
+          </button>
+          <button class="button button-primary" id="downloadButton" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>
+            Download PNG
+          </button>
+        </div>
+      </div>
+
+      <aside class="controls-card" aria-label="Illusion controls">
+        <div class="mode-tabs" role="tablist" aria-label="Illusion mode">
+          <button class="mode-tab" id="gridTab" type="button" role="tab" aria-selected="true" aria-controls="gridControls">Color Assimilation<br>Grid</button>
+          <button class="mode-tab" id="afterimageTab" type="button" role="tab" aria-selected="false" aria-controls="afterimageControls">Color<br>Afterimage</button>
+        </div>
+
+        <section class="control-section" aria-label="Shared controls">
+          <h2 class="section-title">Color treatment</h2>
+          <div class="control">
+            <div class="control-heading">
+              <label for="saturation">Saturation Boost</label>
+              <output class="value" id="saturationValue" for="saturation">220%</output>
+            </div>
+            <input id="saturation" type="range" min="100" max="300" step="1" value="220">
+            <div class="range-limits"><span>100%</span><span>300%</span></div>
+          </div>
+        </section>
+
+        <div class="separator"></div>
+
+        <section class="control-section grid-controls" id="gridControls" role="tabpanel" aria-labelledby="gridTab">
+          <h2 class="section-title">Grid pattern</h2>
+          <div class="control">
+            <div class="control-heading">
+              <label for="spacing">Grid Spacing</label>
+              <output class="value" id="spacingValue" for="spacing">10 px</output>
+            </div>
+            <input id="spacing" type="range" min="4" max="20" step="1" value="10">
+            <div class="range-limits"><span>4 px</span><span>20 px</span></div>
+          </div>
+          <div class="control">
+            <div class="control-heading">
+              <label for="thickness">Line Thickness</label>
+              <output class="value" id="thicknessValue" for="thickness">2 px</output>
+            </div>
+            <input id="thickness" type="range" min="1" max="5" step="1" value="2">
+            <div class="range-limits"><span>1 px</span><span>5 px</span></div>
+          </div>
+          <div class="control">
+            <div class="control-heading"><label for="pattern">Grid Pattern</label></div>
+            <select id="pattern">
+              <option value="square">Square Grid</option>
+              <option value="crosshatch">Diagonal Crosshatch</option>
+              <option value="dots">Dots</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="control-section afterimage-controls" id="afterimageControls" role="tabpanel" aria-labelledby="afterimageTab" hidden>
+          <h2 class="section-title">Afterimage timer</h2>
+          <div class="control">
+            <div class="control-heading">
+              <label for="stareDuration">Stare Duration</label>
+              <output class="value" id="stareValue" for="stareDuration">15 s</output>
+            </div>
+            <input id="stareDuration" type="range" min="5" max="30" step="1" value="15">
+            <div class="range-limits"><span>5 s</span><span>30 s</span></div>
+          </div>
+          <div class="control">
+            <div class="control-heading">
+              <label for="revealDuration">Reveal Duration</label>
+              <output class="value" id="revealValue" for="revealDuration">5 s</output>
+            </div>
+            <input id="revealDuration" type="range" min="3" max="10" step="1" value="5">
+            <div class="range-limits"><span>3 s</span><span>10 s</span></div>
+          </div>
+          <button class="button button-primary timer-button" id="timerButton" type="button">Start / Reset Timer</button>
+          <div class="timer-status"><span id="timerPhase">Ready when you are</span><strong id="timerCountdown">—</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Afterimage timer progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="footnote">Stare at the center dot while the colors shift. When the image turns grayscale, keep your gaze fixed and notice the afterimage.</p>
+        </section>
+
+        <label class="upload-zone" id="uploadZone" for="imageInput">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="upload-copy"><strong>Drop an image or browse</strong><span>PNG, JPG, or WebP · processed locally</span></span>
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <p class="upload-error" id="uploadError" role="status" aria-live="polite"></p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const MAX_PROCESSING_EDGE = 2400;
+      const canvas = document.getElementById("illusionCanvas");
+      const displayContext = canvas.getContext("2d", { alpha: false });
+      const imageInput = document.getElementById("imageInput");
+      const uploadZone = document.getElementById("uploadZone");
+      const uploadError = document.getElementById("uploadError");
+      const dimensionsLabel = document.getElementById("imageDimensions");
+      const saturationInput = document.getElementById("saturation");
+      const spacingInput = document.getElementById("spacing");
+      const thicknessInput = document.getElementById("thickness");
+      const patternInput = document.getElementById("pattern");
+      const stareInput = document.getElementById("stareDuration");
+      const revealInput = document.getElementById("revealDuration");
+      const gridTab = document.getElementById("gridTab");
+      const afterimageTab = document.getElementById("afterimageTab");
+      const gridControls = document.getElementById("gridControls");
+      const afterimageControls = document.getElementById("afterimageControls");
+      const timerButton = document.getElementById("timerButton");
+      const timerPhase = document.getElementById("timerPhase");
+      const timerCountdown = document.getElementById("timerCountdown");
+      const progressFill = document.getElementById("progressFill");
+      const progressTrack = document.querySelector(".progress-track");
+      const compareButton = document.getElementById("compareButton");
+      const downloadButton = document.getElementById("downloadButton");
+
+      const sourceCanvas = document.createElement("canvas");
+      const sourceContext = sourceCanvas.getContext("2d", { willReadFrequently: true });
+      const grayscaleCanvas = document.createElement("canvas");
+      const grayscaleContext = grayscaleCanvas.getContext("2d", { willReadFrequently: true });
+      const gridCanvas = document.createElement("canvas");
+      const gridContext = gridCanvas.getContext("2d", { willReadFrequently: true });
+      const colorCanvas = document.createElement("canvas");
+      const colorContext = colorCanvas.getContext("2d", { willReadFrequently: true });
+      const afterimageCanvas = document.createElement("canvas");
+      const afterimageContext = afterimageCanvas.getContext("2d", { willReadFrequently: true });
+      let originalImageData;
+      let grayscaleImageData;
+      let saturatedPixels;
+      let mode = "grid";
+      let timerInterval = null;
+      let timerStartedAt = 0;
+      let timerStareMs = 0;
+      let timerRevealMs = 0;
+      let timerStage = "idle";
+      let compareHeld = false;
+
+      function makeSampleImage() {
+        const sample = document.createElement("canvas");
+        sample.width = 1000;
+        sample.height = 640;
+        const ctx = sample.getContext("2d");
+        const gradient = ctx.createLinearGradient(0, 0, 1000, 640);
+        gradient.addColorStop(0, "#ff496f");
+        gradient.addColorStop(.48, "#ffbd45");
+        gradient.addColorStop(1, "#7b5cff");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, sample.width, sample.height);
+
+        const orb = (x, y, radius, color) => {
+          const glow = ctx.createRadialGradient(x - radius * .3, y - radius * .34, radius * .04, x, y, radius);
+          glow.addColorStop(0, "rgba(255,255,255,.96)");
+          glow.addColorStop(.1, color);
+          glow.addColorStop(1, "rgba(255,255,255,.06)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        orb(280, 290, 190, "#ff34a8");
+        orb(575, 225, 148, "#23dddc");
+        orb(700, 490, 170, "#95ed4a");
+        orb(375, 515, 105, "#ffdf43");
+        ctx.globalAlpha = .45;
+        for (let i = 0; i < 13; i++) {
+          ctx.strokeStyle = i % 2 ? "#fff4d5" : "#1d2250";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(500, 330, 225 + i * 13, Math.PI * .08, Math.PI * .91);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        return sample;
+      }
+
+      // Convert RGB to HSL so saturation and hue can be adjusted independently of lightness.
+      function rgbToHsl(r, g, b, result) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const delta = max - min;
+        let h = 0;
+        let s = 0;
+        const l = (max + min) / 2;
+        if (delta !== 0) {
+          s = delta / (1 - Math.abs(2 * l - 1));
+          if (max === r) h = ((g - b) / delta) % 6;
+          else if (max === g) h = (b - r) / delta + 2;
+          else h = (r - g) / delta + 4;
+          h /= 6;
+          if (h < 0) h += 1;
+        }
+        result[0] = h;
+        result[1] = s;
+        result[2] = l;
+        return result;
+      }
+
+      // Convert HSL back to RGB; hue is a turn from 0 to 1, saturation/lightness are 0 to 1.
+      function hslToRgb(h, s, l, result) {
+        const chroma = (1 - Math.abs(2 * l - 1)) * s;
+        const hueSegment = h * 6;
+        const x = chroma * (1 - Math.abs(hueSegment % 2 - 1));
+        let r = 0, g = 0, b = 0;
+        if (hueSegment < 1) [r, g, b] = [chroma, x, 0];
+        else if (hueSegment < 2) [r, g, b] = [x, chroma, 0];
+        else if (hueSegment < 3) [r, g, b] = [0, chroma, x];
+        else if (hueSegment < 4) [r, g, b] = [0, x, chroma];
+        else if (hueSegment < 5) [r, g, b] = [x, 0, chroma];
+        else [r, g, b] = [chroma, 0, x];
+        const match = l - chroma / 2;
+        result[0] = Math.round((r + match) * 255);
+        result[1] = Math.round((g + match) * 255);
+        result[2] = Math.round((b + match) * 255);
+        return result;
+      }
+
+      function getDimensions(width, height) {
+        const scale = Math.min(1, MAX_PROCESSING_EDGE / Math.max(width, height));
+        return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
+      }
+
+      function setCanvasDimensions(width, height) {
+        for (const target of [sourceCanvas, grayscaleCanvas, gridCanvas, colorCanvas, afterimageCanvas, canvas]) {
+          target.width = width;
+          target.height = height;
+        }
+      }
+
+      function buildImageFrames() {
+        const width = sourceCanvas.width;
+        const height = sourceCanvas.height;
+        originalImageData = sourceContext.getImageData(0, 0, width, height);
+        grayscaleImageData = grayscaleContext.createImageData(width, height);
+        const saturatedData = colorContext.createImageData(width, height);
+        const afterimageData = afterimageContext.createImageData(width, height);
+        const source = originalImageData.data;
+        const gray = grayscaleImageData.data;
+        const saturated = saturatedData.data;
+        saturatedPixels = saturated;
+        const complementary = afterimageData.data;
+        const boost = Number(saturationInput.value) / 100;
+        const hsl = [0, 0, 0];
+        const boosted = [0, 0, 0];
+        const opposite = [0, 0, 0];
+
+        for (let i = 0; i < source.length; i += 4) {
+          const r = source[i], g = source[i + 1], b = source[i + 2];
+          const luminance = Math.round(.299 * r + .587 * g + .114 * b);
+          gray[i] = gray[i + 1] = gray[i + 2] = luminance;
+          gray[i + 3] = source[i + 3];
+
+          rgbToHsl(r, g, b, hsl);
+          const h = hsl[0], s = hsl[1], l = hsl[2];
+          hslToRgb(h, Math.min(1, s * boost), l, boosted);
+          saturated[i] = boosted[0];
+          saturated[i + 1] = boosted[1];
+          saturated[i + 2] = boosted[2];
+          saturated[i + 3] = source[i + 3];
+
+          // Rotate hue by half a turn for a complementary color while preserving lightness.
+          hslToRgb((h + .5) % 1, Math.min(1, s * boost), l, opposite);
+          complementary[i] = opposite[0];
+          complementary[i + 1] = opposite[1];
+          complementary[i + 2] = opposite[2];
+          complementary[i + 3] = source[i + 3];
+        }
+
+        grayscaleContext.putImageData(grayscaleImageData, 0, 0);
+        colorContext.putImageData(saturatedData, 0, 0);
+        afterimageContext.putImageData(afterimageData, 0, 0);
+        drawFixationDot(afterimageContext, width, height);
+        renderCurrentFrame();
+      }
+
+      function drawFixationDot(context, width, height) {
+        const radius = Math.max(5, Math.min(width, height) * .012);
+        context.save();
+        context.lineWidth = Math.max(2, radius * .22);
+        context.strokeStyle = "#050505";
+        context.fillStyle = "#fff";
+        context.beginPath();
+        context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.fillStyle = "#080808";
+        context.beginPath();
+        context.arc(width / 2, height / 2, radius * .34, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+
+      function isGridPixel(x, y, spacing, thickness, pattern) {
+        const remainder = (value, divisor) => ((value % divisor) + divisor) % divisor;
+        const half = thickness / 2;
+        if (pattern === "dots") {
+          const dx = Math.min(remainder(x, spacing), spacing - remainder(x, spacing));
+          const dy = Math.min(remainder(y, spacing), spacing - remainder(y, spacing));
+          const radius = Math.max(.8, thickness * .6);
+          return dx * dx + dy * dy <= radius * radius;
+        }
+        const onVertical = remainder(x, spacing) < thickness;
+        const onHorizontal = remainder(y, spacing) < thickness;
+        if (pattern === "square") return onVertical || onHorizontal;
+        const diagonalDistance = Math.min(remainder(x - y, spacing), spacing - remainder(x - y, spacing));
+        const oppositeDistance = Math.min(remainder(x + y, spacing), spacing - remainder(x + y, spacing));
+        return diagonalDistance <= half || oppositeDistance <= half;
+      }
+
+      function renderGrid() {
+        const width = sourceCanvas.width;
+        const height = sourceCanvas.height;
+        const result = gridContext.createImageData(grayscaleImageData.width, grayscaleImageData.height);
+        const pixels = result.data;
+        const saturated = saturatedPixels;
+        const spacing = Number(spacingInput.value);
+        const thickness = Number(thicknessInput.value);
+        const pattern = patternInput.value;
+        for (let y = 0, i = 0; y < height; y++) {
+          for (let x = 0; x < width; x++, i += 4) {
+            if (isGridPixel(x, y, spacing, thickness, pattern)) {
+              pixels[i] = saturated[i];
+              pixels[i + 1] = saturated[i + 1];
+              pixels[i + 2] = saturated[i + 2];
+              pixels[i + 3] = saturated[i + 3];
+            }
+          }
+        }
+        gridContext.putImageData(result, 0, 0);
+        drawDisplay(gridCanvas);
+      }
+
+      function drawDisplay(frame) {
+        if (canvas.width !== frame.width || canvas.height !== frame.height) {
+          canvas.width = frame.width;
+          canvas.height = frame.height;
+        }
+        displayContext.clearRect(0, 0, canvas.width, canvas.height);
+        displayContext.drawImage(frame, 0, 0);
+      }
+
+      function renderCurrentFrame() {
+        if (!originalImageData) return;
+        if (compareHeld) {
+          drawDisplay(grayscaleCanvas);
+        } else if (mode === "grid") {
+          renderGrid();
+        } else if (timerStage === "reveal") {
+          drawDisplay(grayscaleCanvas);
+          drawFixationDot(displayContext, canvas.width, canvas.height);
+        } else {
+          drawDisplay(afterimageCanvas);
+        }
+      }
+
+      function processImage(imageSource, width, height) {
+        const [scaledWidth, scaledHeight] = getDimensions(width, height);
+        setCanvasDimensions(scaledWidth, scaledHeight);
+        sourceContext.clearRect(0, 0, scaledWidth, scaledHeight);
+        sourceContext.drawImage(imageSource, 0, 0, scaledWidth, scaledHeight);
+        dimensionsLabel.textContent = `${scaledWidth.toLocaleString()} × ${scaledHeight.toLocaleString()}`;
+        uploadError.textContent = "";
+        resetTimer();
+        buildImageFrames();
+      }
+
+      function stopTimer() {
+        if (timerInterval !== null) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        timerStage = "idle";
+        timerPhase.textContent = "Ready when you are";
+        timerCountdown.textContent = "—";
+        progressFill.style.width = "0%";
+        progressTrack.setAttribute("aria-valuenow", "0");
+      }
+
+      function startTimer() {
+        if (mode !== "afterimage") return;
+        stopTimer();
+        timerStage = "stare";
+        timerStareMs = Number(stareInput.value) * 1000;
+        timerRevealMs = Number(revealInput.value) * 1000;
+        timerStartedAt = performance.now();
+        updateTimer();
+        timerInterval = window.setInterval(updateTimer, 100);
+      }
+
+      function updateTimer() {
+        const elapsed = performance.now() - timerStartedAt;
+        const total = timerStareMs + timerRevealMs;
+        if (elapsed < timerStareMs) {
+          timerStage = "stare";
+          timerPhase.textContent = "Keep your gaze on the dot";
+          timerCountdown.textContent = `${Math.ceil((timerStareMs - elapsed) / 1000)}s`;
+          progressFill.style.width = `${Math.min(100, elapsed / total * 100)}%`;
+        } else if (elapsed < total) {
+          timerStage = "reveal";
+          timerPhase.textContent = "Reveal — keep looking";
+          timerCountdown.textContent = `${Math.ceil((total - elapsed) / 1000)}s`;
+          progressFill.style.width = `${Math.min(100, elapsed / total * 100)}%`;
+        } else {
+          stopTimer();
+          timerStage = "done";
+          timerPhase.textContent = "Afterimage complete";
+          timerCountdown.textContent = "Done";
+          progressFill.style.width = "100%";
+        }
+        progressTrack.setAttribute("aria-valuenow", String(Math.round(Math.min(100, elapsed / total * 100))));
+        renderCurrentFrame();
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const isGrid = mode === "grid";
+        gridTab.setAttribute("aria-selected", String(isGrid));
+        afterimageTab.setAttribute("aria-selected", String(!isGrid));
+        gridControls.hidden = !isGrid;
+        afterimageControls.hidden = isGrid;
+        if (!isGrid) resetTimer();
+        renderCurrentFrame();
+      }
+
+      function setCompareHeld(held) {
+        compareHeld = held;
+        compareButton.setAttribute("aria-pressed", String(held));
+        renderCurrentFrame();
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        const allowed = ["image/png", "image/jpeg", "image/webp"];
+        if (!allowed.includes(file.type)) {
+          uploadError.textContent = "Choose a PNG, JPG, or WebP image.";
+          imageInput.value = "";
+          return;
+        }
+        const image = new Image();
+        image.onload = () => {
+          processImage(image, image.naturalWidth, image.naturalHeight);
+          URL.revokeObjectURL(image.src);
+        };
+        image.onerror = () => {
+          uploadError.textContent = "This image could not be opened. Try another file.";
+          URL.revokeObjectURL(image.src);
+        };
+        image.src = URL.createObjectURL(file);
+      }
+
+      function updateOutputs() {
+        document.getElementById("saturationValue").value = `${saturationInput.value}%`;
+        document.getElementById("spacingValue").value = `${spacingInput.value} px`;
+        document.getElementById("thicknessValue").value = `${thicknessInput.value} px`;
+        document.getElementById("stareValue").value = `${stareInput.value} s`;
+        document.getElementById("revealValue").value = `${revealInput.value} s`;
+      }
+
+      function downloadPng() {
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            uploadError.textContent = "The PNG could not be created. Try a smaller image.";
+            return;
+          }
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = `chromatic-${mode === "grid" ? "assimilation-grid" : "afterimage"}.png`;
+          link.click();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, "image/png");
+      }
+
+      [saturationInput, spacingInput, thicknessInput, patternInput].forEach((input) => {
+        input.addEventListener("input", () => {
+          updateOutputs();
+          if (input === saturationInput && originalImageData) buildImageFrames();
+          else renderCurrentFrame();
+        });
+      });
+
+      [stareInput, revealInput].forEach((input) => input.addEventListener("input", updateOutputs));
+      gridTab.addEventListener("click", () => setMode("grid"));
+      afterimageTab.addEventListener("click", () => setMode("afterimage"));
+      timerButton.addEventListener("click", startTimer);
+      downloadButton.addEventListener("click", downloadPng);
+      imageInput.addEventListener("change", () => loadFile(imageInput.files[0]));
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        uploadZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          uploadZone.classList.add("dragging");
+        });
+      });
+      ["dragleave", "drop"].forEach((eventName) => {
+        uploadZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          uploadZone.classList.remove("dragging");
+        });
+      });
+      uploadZone.addEventListener("drop", (event) => loadFile(event.dataTransfer.files[0]));
+      compareButton.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        compareButton.setPointerCapture(event.pointerId);
+        setCompareHeld(true);
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+        compareButton.addEventListener(eventName, () => setCompareHeld(false));
+      });
+      compareButton.addEventListener("keydown", (event) => {
+        if (event.key === " " || event.key === "Enter") setCompareHeld(true);
+      });
+      compareButton.addEventListener("keyup", (event) => {
+        if (event.key === " " || event.key === "Enter") setCompareHeld(false);
+      });
+      window.addEventListener("blur", () => setCompareHeld(false));
+
+      updateOutputs();
+      const sample = makeSampleImage();
+      processImage(sample, sample.width, sample.height);
+    })();
+  </script>
+</body>
+</html>
